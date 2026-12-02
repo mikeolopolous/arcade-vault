@@ -2,13 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { GameCanvas } from "@/components/game-canvas";
 import type { Game } from "@/lib/data";
+import { GAME_ENGINES } from "@/lib/games/registry";
 import { useSession } from "@/lib/session";
 
 const LIVES = 3;
 
 export function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
+  // Motor real si el juego está registrado; si no, simulación.
+  const createEngine = GAME_ENGINES[game.id];
   const { user, saveScore } = useSession();
   const [score, setScore] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -22,13 +26,13 @@ export function GamePlayer({ game }: { game: Game }) {
   const level = 1 + Math.floor(score / 2500);
 
   useEffect(() => {
-    if (over || paused) return;
+    if (createEngine || over || paused) return;
     const t = setInterval(
       () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [over, paused]);
+  }, [createEngine, over, paused]);
 
   const restart = () => {
     setScore(0);
@@ -87,13 +91,22 @@ export function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+          {createEngine ? (
+            <GameCanvas
+              createEngine={createEngine}
+              // HUD y fin de partida se conectan en los pasos 5 y 6 de SPEC 05.
+              onStats={() => {}}
+              onGameOver={() => {}}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
           {paused && (
             <div
               className="crt-content"
