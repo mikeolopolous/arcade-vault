@@ -92,8 +92,8 @@ Scripts npm:
 | Script | Comando |
 | --- | --- |
 | `db:new` | `supabase migration new` |
-| `db:push` | `supabase db push` |
-| `db:types` | `supabase gen types typescript --linked --schema public > lib/supabase/database.types.ts` |
+| `db:push` | `supabase db push --remote` |
+| `db:types` | `supabase gen types typescript --remote --linked --schema public > lib/supabase/database.types.ts` |
 
 ---
 
