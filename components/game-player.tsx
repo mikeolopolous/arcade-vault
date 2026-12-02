@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { GameCanvas } from "@/components/game-canvas";
+import { GameCanvas, type GameCanvasHandle } from "@/components/game-canvas";
 import type { Game } from "@/lib/data";
 import { GAME_ENGINES } from "@/lib/games/registry";
+import type { GameStats } from "@/lib/games/types";
 import { useSession } from "@/lib/session";
 
 const LIVES = 3;
@@ -13,8 +14,12 @@ export function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   // Motor real si el juego está registrado; si no, simulación.
   const createEngine = GAME_ENGINES[game.id];
+  const canvasRef = useRef<GameCanvasHandle>(null);
   const { user, saveScore } = useSession();
   const [score, setScore] = useState(0);
+  // Solo con motor: vidas y nivel reales (la simulación usa LIVES y el nivel derivado)
+  const [lives, setLives] = useState(LIVES);
+  const [engineLevel, setEngineLevel] = useState(1);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   // null = sin editar: se usa el nombre de la sesión (que se lee tras montar)
@@ -22,15 +27,30 @@ export function GamePlayer({ game }: { game: Game }) {
   const [saved, setSaved] = useState(false);
 
   const name = editedName ?? user?.name ?? "INVITADO";
-  // Se deriva de la puntuación: sube un nivel cada 2.500 puntos
-  const level = 1 + Math.floor(score / 2500);
+  // Simulación: se deriva de la puntuación, sube un nivel cada 2.500 puntos
+  const level = createEngine ? engineLevel : 1 + Math.floor(score / 2500);
+
+  const handleStats = (stats: GameStats) => {
+    setScore(stats.score);
+    setLives(stats.lives);
+    setEngineLevel(stats.level);
+  };
+
+  const togglePause = () => {
+    const next = !paused;
+    setPaused(next);
+    if (next) canvasRef.current?.pause();
+    else canvasRef.current?.resume();
+  };
+
+  const endGame = () => {
+    canvasRef.current?.pause();
+    setOver(true);
+  };
 
   useEffect(() => {
     if (createEngine || over || paused) return;
-    const t = setInterval(
-      () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
-      220,
-    );
+    const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
   }, [createEngine, over, paused]);
 
@@ -57,7 +77,7 @@ export function GamePlayer({ game }: { game: Game }) {
           </div>
           <div className="hud-stat lives">
             <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(LIVES).trim() || "—"}</div>
+            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
           </div>
           <div className="hud-stat level">
             <div className="l">Nivel</div>
@@ -65,18 +85,10 @@ export function GamePlayer({ game }: { game: Game }) {
           </div>
         </div>
         <div className="hud-actions">
-          <button
-            type="button"
-            className="btn yellow"
-            onClick={() => setPaused((p) => !p)}
-          >
+          <button type="button" className="btn yellow" onClick={togglePause}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
-          <button
-            type="button"
-            className="btn magenta"
-            onClick={() => setOver(true)}
-          >
+          <button type="button" className="btn magenta" onClick={endGame}>
             FIN
           </button>
           <button
@@ -93,9 +105,10 @@ export function GamePlayer({ game }: { game: Game }) {
         <div className="crt-screen">
           {createEngine ? (
             <GameCanvas
+              ref={canvasRef}
               createEngine={createEngine}
-              // HUD y fin de partida se conectan en los pasos 5 y 6 de SPEC 05.
-              onStats={() => {}}
+              onStats={handleStats}
+              // El fin de partida se conecta en el paso 6 de SPEC 05.
               onGameOver={() => {}}
             />
           ) : (
@@ -108,10 +121,7 @@ export function GamePlayer({ game }: { game: Game }) {
             </div>
           )}
           {paused && (
-            <div
-              className="crt-content"
-              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
-            >
+            <div className="crt-content" style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}>
               <div>
                 <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
                   EN PAUSA
@@ -148,9 +158,7 @@ export function GamePlayer({ game }: { game: Game }) {
               <div className="input-row">
                 <input
                   value={name}
-                  onChange={(e) =>
-                    setEditedName(e.target.value.toUpperCase().slice(0, 10))
-                  }
+                  onChange={(e) => setEditedName(e.target.value.toUpperCase().slice(0, 10))}
                   placeholder="TUS INICIALES"
                 />
                 <button
