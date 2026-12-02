@@ -105,7 +105,7 @@ Scripts npm:
 
 Archivos nuevos:
 
-- `supabase/config.toml` — generado por `supabase init`.
+- `supabase/config.jsonc` — generado por `supabase init`.
 - `supabase/migrations/<timestamp>_health.sql` — función `health`.
 - `lib/supabase/server.ts`, `lib/supabase/client.ts` — clientes.
 - `lib/supabase/database.types.ts` — tipos generados.
@@ -126,7 +126,7 @@ Sin cambios: `lib/session.tsx`, componentes y páginas existentes.
 Antes de empezar: leer `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/route.md`, `01-app/02-guides/environment-variables.md`, `data-security.md` y la referencia de `cookies()` y `connection()`, respetando los avisos de deprecación y el impacto de `cacheComponents` en Route Handlers. Consultar la documentación actual de `@supabase/ssr` para Next.js (firma `getAll`/`setAll`).
 
 1. **Dependencias y entorno.** `npm install @supabase/supabase-js @supabase/ssr` y `npm install -D supabase`. Añadir las dos variables a `.env.example` y valores reales a `.env.local` (URL y publishable key del proyecto). Verificar: `npm run build` pasa sin cambios visibles.
-2. **CLI.** `npx supabase init` y `npx supabase link --project-ref qkymtsjzsldlolysapqz` (usa `SUPABASE_DB_PASSWORD`). Añadir los scripts `db:*`. Revisar `.gitignore`. Verificar: `git status` muestra `supabase/config.toml` y no `supabase/.temp`.
+2. **CLI.** `npx supabase init` y `npx supabase link --project-ref qkymtsjzsldlolysapqz` (usa `SUPABASE_DB_PASSWORD`). Añadir los scripts `db:*`. Revisar `.gitignore`. Verificar: `git status` muestra `supabase/config.jsonc` y no `supabase/.temp`.
 3. **Migración `health`.** `npm run db:new -- health`, escribir el SQL del modelo de datos, `npm run db:push`. Verificar: `select public.health();` en el SQL editor devuelve `ok`; `list_migrations` muestra una migración; los advisors de seguridad no reportan la función.
 4. **Tipos.** `npm run db:types`. Verificar: `lib/supabase/database.types.ts` contiene `health` en `Functions` y `npx tsc --noEmit` pasa.
 5. **Clientes.** Crear `lib/supabase/server.ts` (con `import "server-only"`) y `lib/supabase/client.ts`, ambos tipados con `Database` y leyendo las variables `NEXT_PUBLIC_*`. Verificar: `npx tsc --noEmit` pasa.
@@ -139,7 +139,7 @@ Antes de empezar: leer `node_modules/next/dist/docs/01-app/03-api-reference/03-f
 - [ ] `npm run build` termina sin errores de TypeScript ni de Next.
 - [ ] `npm run lint` termina sin errores.
 - [ ] `package.json` incluye `@supabase/supabase-js` y `@supabase/ssr` en `dependencies`, `supabase` en `devDependencies` y los scripts `db:new`, `db:push` y `db:types`.
-- [ ] `supabase/config.toml` y exactamente una migración `*_health.sql` están versionados.
+- [ ] `supabase/config.jsonc` y exactamente una migración `*_health.sql` están versionados.
 - [ ] En el proyecto remoto, `select public.health();` devuelve `ok` y la migración aparece aplicada.
 - [ ] `npm run db:types` regenera `lib/supabase/database.types.ts` sin diferencias respecto al versionado.
 - [ ] Con `.env.local` válido, `GET /api/health/supabase` responde 200 con `{"ok":true}` y `Cache-Control: no-store`.
