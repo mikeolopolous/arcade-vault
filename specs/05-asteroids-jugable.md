@@ -1,6 +1,6 @@
 # SPEC 05 — Asteroids jugable en la plataforma
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01 (`01-mvp-pantallas-visuales.md`: `GamePlayer`, HUD, modal de fin y `saveScore`), SPEC 02 (`02-home-landing.md`: la Home muestra `GAMES.slice(0, 6)`)
 > **Fecha:** 2026-12-02
 > **Objetivo:** Portar a TypeScript el juego de `references/started-games/02-asteroids/` como nuevo juego `asteroids`, jugable de verdad dentro del reproductor de la plataforma.
