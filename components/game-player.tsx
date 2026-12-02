@@ -155,6 +155,29 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
+      {createEngine && (
+        <div className="player-controls">
+          <ul aria-label="Controles de teclado">
+            <li>
+              <kbd className="arrow">←</kbd>
+              <kbd className="arrow">→</kbd>
+              <span>ROTAR</span>
+            </li>
+            <li>
+              <kbd className="arrow">↑</kbd>
+              <span>PROPULSAR</span>
+            </li>
+            <li>
+              <kbd className="wide">ESPACIO</kbd>
+              <span>DISPARAR</span>
+            </li>
+          </ul>
+          <p className="touch-note" role="note">
+            REQUIERE TECLADO
+          </p>
+        </div>
+      )}
+
       {over && (
         <div className="modal-bd">
           <div className="modal">
