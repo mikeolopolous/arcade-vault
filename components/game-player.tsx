@@ -43,6 +43,12 @@ export function GamePlayer({ game }: { game: Game }) {
     else canvasRef.current?.resume();
   };
 
+  // Motor: al perder la última vida se abre el modal con la puntuación final.
+  const handleGameOver = (finalScore: number) => {
+    setScore(finalScore);
+    setOver(true);
+  };
+
   const endGame = () => {
     canvasRef.current?.pause();
     setOver(true);
@@ -55,6 +61,8 @@ export function GamePlayer({ game }: { game: Game }) {
   }, [createEngine, over, paused]);
 
   const restart = () => {
+    // Motor: partida nueva; emite onStats con 0 puntos, 3 vidas y nivel 1.
+    canvasRef.current?.restart();
     setScore(0);
     setPaused(false);
     setOver(false);
@@ -108,8 +116,7 @@ export function GamePlayer({ game }: { game: Game }) {
               ref={canvasRef}
               createEngine={createEngine}
               onStats={handleStats}
-              // El fin de partida se conecta en el paso 6 de SPEC 05.
-              onGameOver={() => {}}
+              onGameOver={handleGameOver}
             />
           ) : (
             <div className="game-arena">
