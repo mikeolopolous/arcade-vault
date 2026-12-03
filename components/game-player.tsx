@@ -6,16 +6,21 @@ import { GameCanvas, type GameCanvasHandle } from "@/components/game-canvas";
 import type { Game } from "@/lib/data";
 import { GAME_ENGINES } from "@/lib/games/registry";
 import type { GameStats } from "@/lib/games/types";
+import { filterNameInput, isValidName, isValidScore, normalizeName } from "@/lib/leaderboard-rules";
 import { useSession } from "@/lib/session";
+import { submitScore } from "@/app/juegos/[id]/jugar/actions";
 
 const LIVES = 3;
+
+// Estados del guardado en el modal "FIN DEL JUEGO" (SPEC 06).
+type SaveState = "idle" | "saving" | "saved" | "error";
 
 export function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   // Motor real si el juego está registrado; si no, simulación.
   const createEngine = GAME_ENGINES[game.id];
   const canvasRef = useRef<GameCanvasHandle>(null);
-  const { user, saveScore } = useSession();
+  const { user } = useSession();
   const [score, setScore] = useState(0);
   // Solo con motor: vidas y nivel reales (la simulación usa LIVES y el nivel derivado)
   const [lives, setLives] = useState(LIVES);
@@ -24,11 +29,30 @@ export function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   // null = sin editar: se usa el nombre de la sesión (que se lee tras montar)
   const [editedName, setEditedName] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  // Bloqueo síncrono contra el doble clic (el estado tarda un render en llegar).
+  const savingRef = useRef(false);
 
   const name = editedName ?? user?.name ?? "INVITADO";
   // Simulación: se deriva de la puntuación, sube un nivel cada 2.500 puntos
   const level = createEngine ? engineLevel : 1 + Math.floor(score / 2500);
+  const canSave = isValidName(normalizeName(name)) && isValidScore(score);
+
+  const save = async () => {
+    if (savingRef.current || !canSave) return;
+    savingRef.current = true;
+    setSaveState("saving");
+    let next: SaveState = "error";
+    try {
+      const result = await submitScore({ gameId: game.id, name, score });
+      next = result.status === "saved" ? "saved" : "error";
+    } catch (error) {
+      // Sin conexión con el servidor: también se puede reintentar.
+      console.error(error);
+    }
+    savingRef.current = false;
+    setSaveState(next);
+  };
 
   const handleStats = (stats: GameStats) => {
     setScore(stats.score);
@@ -66,7 +90,7 @@ export function GamePlayer({ game }: { game: Game }) {
     setScore(0);
     setPaused(false);
     setOver(false);
-    setSaved(false);
+    setSaveState("idle");
   };
 
   return (
@@ -184,24 +208,36 @@ export function GamePlayer({ game }: { game: Game }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {!saved ? (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) => setEditedName(e.target.value.toUpperCase().slice(0, 10))}
-                  placeholder="TUS INICIALES"
-                />
-                <button
-                  type="button"
-                  className="btn yellow"
-                  onClick={() => {
-                    saveScore({ game: game.id, score, name });
-                    setSaved(true);
-                  }}
-                >
-                  GUARDAR PUNTUACIÓN
-                </button>
-              </div>
+            {saveState !== "saved" ? (
+              <>
+                <div className="input-row">
+                  <input
+                    value={name}
+                    onChange={(e) => setEditedName(filterNameInput(e.target.value))}
+                    placeholder="TUS INICIALES"
+                    aria-label="Tus iniciales (A-Z, 0-9 y _; máximo 10)"
+                    disabled={saveState === "saving"}
+                  />
+                  <button
+                    type="button"
+                    className="btn yellow"
+                    onClick={save}
+                    disabled={!canSave || saveState === "saving"}
+                    aria-busy={saveState === "saving"}
+                  >
+                    {saveState === "saving"
+                      ? "GUARDANDO…"
+                      : saveState === "error"
+                        ? "REINTENTAR"
+                        : "GUARDAR PUNTUACIÓN"}
+                  </button>
+                </div>
+                {saveState === "error" && (
+                  <p className="save-error" role="alert">
+                    NO SE PUDO GUARDAR
+                  </p>
+                )}
+              </>
             ) : (
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
             )}

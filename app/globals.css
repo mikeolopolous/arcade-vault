@@ -949,6 +949,64 @@ a {
   text-shadow: 0 0 6px rgba(217, 122, 58, 0.5);
 }
 
+/* ===== leaderboard: estados vacío y de error (SPEC 06) ===== */
+/* Huecos sin dueño: la tabla de récords de una recreativa recién encendida. */
+.lb-row--ghost {
+  border-bottom-style: dashed;
+}
+.lb-row--ghost .rk,
+.lb-row--ghost .pl,
+.lb-row--ghost .sc {
+  color: var(--ink-faint);
+  text-shadow: none;
+}
+.lb-state {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px 16px 22px;
+  text-align: center;
+}
+.lb-state-title {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+}
+.lb-state-text {
+  margin: 0;
+  max-width: 32ch;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+.lb-state .btn {
+  margin-top: 6px;
+}
+.lb-state--empty .lb-state-title {
+  color: var(--yellow);
+  text-shadow: 0 0 8px rgba(245, 255, 0, 0.45);
+}
+.lb-state-caret {
+  animation: blink 1.2s steps(1, end) infinite;
+}
+.lb-state--error {
+  margin: 12px;
+  border: 1px dashed rgba(255, 0, 110, 0.45);
+  background: rgba(255, 0, 110, 0.05);
+}
+.lb-state--error .lb-state-title {
+  color: var(--magenta);
+  text-shadow: 0 0 8px rgba(255, 0, 110, 0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-state-caret {
+    animation: none;
+  }
+}
+
 /* ===== player ===== */
 .av-player {
   max-width: 1100px;
@@ -1131,7 +1189,10 @@ a {
   text-shadow: 0 0 6px rgba(0, 245, 255, 0.5);
 }
 /* la fuente pixel no tiene flechas: las tres salen de la misma fuente mono */
-.player-controls kbd.arrow { font-family: var(--mono); font-size: 15px; }
+.player-controls kbd.arrow {
+  font-family: var(--mono);
+  font-size: 15px;
+}
 .player-controls kbd.wide {
   min-width: 84px;
   font-size: 8px;
@@ -1296,6 +1357,19 @@ a {
   justify-content: center;
   margin-top: 18px;
   flex-wrap: wrap;
+}
+/* Guardado fallido (SPEC 06): el botón pasa a "REINTENTAR" justo encima. */
+.modal .save-error {
+  margin: -4px 0 0;
+  font-family: var(--pixel);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--magenta);
+  text-shadow: 0 0 8px rgba(255, 0, 110, 0.5);
+}
+.modal .input-row input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 .toast-saved {
   font-family: var(--pixel);
@@ -1541,6 +1615,24 @@ a {
   color: var(--ink-faint);
   margin-top: 6px;
   letter-spacing: 0.12em;
+}
+
+/* Puesto del podio sin dueño (SPEC 06): el marco de la medalla queda, apagado. */
+.podium-slot.empty {
+  border-style: dashed;
+  box-shadow: none;
+}
+.podium-slot.empty .rank-num {
+  opacity: 0.45;
+}
+.podium-slot.empty .name,
+.podium-slot.empty .score {
+  color: var(--ink-faint);
+  text-shadow: none;
+}
+.hall-error {
+  margin: 0 0 24px;
+  padding: 40px 16px;
 }
 
 .hall-table {
