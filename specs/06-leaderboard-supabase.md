@@ -1,6 +1,6 @@
 # SPEC 06 — Leaderboard real en Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01 (`01-mvp-pantallas-visuales.md`: Salón de la Fama, ficha de detalle, modal de fin), SPEC 04 (`04-supabase-cimientos.md`: clientes, migraciones y tipos), SPEC 05 (`05-asteroids-jugable.md`: puntuaciones reales de `GamePlayer`)
 > **Fecha:** 2026-12-03
 > **Objetivo:** Guardar las puntuaciones en las tablas `games` y `scores` de Supabase y mostrar rankings reales en el Salón de la Fama y en la ficha de cada juego.
