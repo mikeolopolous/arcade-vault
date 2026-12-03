@@ -49,7 +49,36 @@ async function safeRead<T>(read: () => Promise<T>): Promise<LeaderboardResult<T>
   }
 }
 
-export default async function GameDetailPage({ params }: { params: Promise<{ id: string }> }) {
+/**
+ * `params` se lee dentro de `<Suspense>`: aunque `generateStaticParams` conozca
+ * los ids, el App Shell compartido por la ruta no incluye datos de la URL, y
+ * leerlos fuera de un boundary bloquearía la navegación instantánea.
+ */
+export default function GameDetailPage({ params }: PageProps<"/juegos/[id]">) {
+  return (
+    <Suspense fallback={<GameDetailSkeleton />}>
+      <GameDetail params={params} />
+    </Suspense>
+  );
+}
+
+function GameDetailSkeleton() {
+  return (
+    <div className="av-detail" aria-busy="true">
+      <div>
+        <div className="detail-cover" />
+      </div>
+      <aside>
+        <div className="leaderboard">
+          <h3>MEJORES PUNTUACIONES</h3>
+          <GhostRows count={3} />
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+async function GameDetail({ params }: { params: PageProps<"/juegos/[id]">["params"] }) {
   const { id } = await params;
   const game = GAMES.find((g) => g.id === id);
   if (!game) notFound();
