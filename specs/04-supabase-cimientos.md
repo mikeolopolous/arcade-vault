@@ -1,6 +1,6 @@
 # SPEC 04 — Cimientos de Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** Ninguna (no modifica pantallas ni comportamiento de SPEC 01–03)
 > **Fecha:** 2026-12-02
 > **Objetivo:** Conectar la app Next.js al proyecto de Supabase con clientes tipados, migraciones versionadas con la CLI y un healthcheck que lo demuestre.

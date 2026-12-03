@@ -24,6 +24,17 @@ export type ScoreRow = {
 
 export const GAMES: Game[] = [
   {
+    id: "asteroids",
+    title: "ASTEROIDS",
+    short: "Parte asteroides en gravedad cero y sobrevive.",
+    long: "Pilota una nave vectorial en un campo de asteroides donde el espacio no tiene bordes. Cada roca grande se parte en medianas y cada mediana en pequeñas. Tienes tres vidas, y algunos restos sueltan un núcleo 3x de triple disparo.",
+    cat: "SHOOTER",
+    cover: "cover-rocas",
+    color: "yellow",
+    best: 32150,
+    plays: "2.1K",
+  },
+  {
     id: "bloque-buster",
     title: "BLOQUE BUSTER",
     short: "Rebota la pelota y destruye muros de neón.",
@@ -113,18 +124,27 @@ export const GAMES: Game[] = [
   },
 ];
 
-export const CATS: ["TODOS", ...Category[]] = [
-  "TODOS",
-  "ARCADE",
-  "PUZZLE",
-  "SHOOTER",
-  "VERSUS",
-];
+export const CATS: ["TODOS", ...Category[]] = ["TODOS", "ARCADE", "PUZZLE", "SHOOTER", "VERSUS"];
 
 const PLAYERS = [
-  "PX_KAI", "NEONFOX", "Z3R0COOL", "M00NRYU", "VAULT_07", "GLITCHA",
-  "ATARI_KID", "CYBER_LU", "MAGENTA88", "SCANLINE", "BIT_LORD", "ARKADYA",
-  "DROID_X", "RGB_QUEEN", "PIXEL_DAD", "RETROVIRA", "VECTORX", "JOY_STK",
+  "PX_KAI",
+  "NEONFOX",
+  "Z3R0COOL",
+  "M00NRYU",
+  "VAULT_07",
+  "GLITCHA",
+  "ATARI_KID",
+  "CYBER_LU",
+  "MAGENTA88",
+  "SCANLINE",
+  "BIT_LORD",
+  "ARKADYA",
+  "DROID_X",
+  "RGB_QUEEN",
+  "PIXEL_DAD",
+  "RETROVIRA",
+  "VECTORX",
+  "JOY_STK",
 ];
 
 // Determinista: misma semilla → mismas filas (evita diferencias servidor/cliente).
@@ -150,7 +170,5 @@ export function seededScores(seed: number, count = 12): ScoreRow[] {
       date: `${day}/${mon}/2026`,
     });
   }
-  return rows
-    .sort((a, b) => b.score - a.score)
-    .map((r, i) => ({ ...r, rank: i + 1 }));
+  return rows.sort((a, b) => b.score - a.score).map((r, i) => ({ ...r, rank: i + 1 }));
 }
