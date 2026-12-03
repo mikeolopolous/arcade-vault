@@ -1358,6 +1358,19 @@ a {
   margin-top: 18px;
   flex-wrap: wrap;
 }
+/* Guardado fallido (SPEC 06): el botón pasa a "REINTENTAR" justo encima. */
+.modal .save-error {
+  margin: -4px 0 0;
+  font-family: var(--pixel);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--magenta);
+  text-shadow: 0 0 8px rgba(255, 0, 110, 0.5);
+}
+.modal .input-row input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 .toast-saved {
   font-family: var(--pixel);
   font-size: 11px;
