@@ -301,6 +301,7 @@ Antes de empezar: leer en `node_modules/next/dist/docs/01-app/` las guías de `c
 - **Sí:** "TU MEJOR MARCA" real, buscando por `user.name`, leída desde el cliente con `player_best`. La sesión vive en `localStorage` y el servidor no la conoce; se acepta que el nombre no es único.
 - **Sí:** fechas formateadas en servidor en UTC como `dd/mm/aaaa`. Evita diferencias de hidratación y de caché por zona horaria.
 - **No:** Realtime. Con la invalidación por tag basta para que una puntuación se vea en la siguiente navegación.
+- **Sí:** npm run build requiere Supabase accesible. Next 16 aborta el prerender si una función 'use cache' lanza una excepción; se prefiere que el build falle a publicar rankings erróneos.
 
 ---
 

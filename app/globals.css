@@ -1604,6 +1604,24 @@ a {
   letter-spacing: 0.12em;
 }
 
+/* Puesto del podio sin dueño (SPEC 06): el marco de la medalla queda, apagado. */
+.podium-slot.empty {
+  border-style: dashed;
+  box-shadow: none;
+}
+.podium-slot.empty .rank-num {
+  opacity: 0.45;
+}
+.podium-slot.empty .name,
+.podium-slot.empty .score {
+  color: var(--ink-faint);
+  text-shadow: none;
+}
+.hall-error {
+  margin: 0 0 24px;
+  padding: 40px 16px;
+}
+
 .hall-table {
   border: 1px solid var(--line);
   background: var(--bg-2);
