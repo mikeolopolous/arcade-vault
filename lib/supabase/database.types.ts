@@ -9,14 +9,63 @@ export type Database = {
   }
   "public": {
           Tables: {
-            [_ in never]: never
+            "games": {
+                  Row: {
+                    "created_at": string,"id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id": string,"title": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"scores": {
+                  Row: {
+                    "created_at": string,"game_id": string,"id": number,"name": string,"score": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"game_id": string,"id"?: never,"name": string,"score": number
+                  }
+                  Update: {
+                    "created_at"?: string,"game_id"?: string,"id"?: never,"name"?: string,"score"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scores_game_id_fkey"
+      columns: ["game_id"]
+isOneToOne: false
+      referencedRelation: "games"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "health":
+            "game_stats":
+{ Args: { "p_game_id": string }; Returns: {
+              "best": number,"plays": number
+            }[]
+                           },
+"health":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"leaderboard":
+{ Args: { "p_game_id": string,"p_limit": number }; Returns: {
+              "created_at": string,"name": string,"rank": number,"score": number
+            }[]
+                           },
+"player_best":
+{ Args: { "p_game_id": string,"p_name": string }; Returns: {
+              "created_at": string,"rank": number,"score": number
+            }[]
                            }
           }
           Enums: {
