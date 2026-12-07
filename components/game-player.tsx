@@ -18,7 +18,10 @@ type SaveState = "idle" | "saving" | "saved" | "error";
 export function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   // Motor real si el juego está registrado; si no, simulación.
-  const createEngine = GAME_ENGINES[game.id];
+  const definition = GAME_ENGINES[game.id];
+  const createEngine = definition?.create;
+  // Los simulados siempre muestran Vidas; los reales según su definición.
+  const showLives = definition?.hasLives ?? true;
   const canvasRef = useRef<GameCanvasHandle>(null);
   const { user } = useSession();
   const [score, setScore] = useState(0);
@@ -107,10 +110,12 @@ export function GamePlayer({ game }: { game: Game }) {
             <div className="l">Puntuación</div>
             <div className="v">{score.toLocaleString("es-ES")}</div>
           </div>
-          <div className="hud-stat lives">
-            <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
-          </div>
+          {showLives && (
+            <div className="hud-stat lives">
+              <div className="l">Vidas</div>
+              <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+            </div>
+          )}
           <div className="hud-stat level">
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
@@ -179,22 +184,20 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
-      {createEngine && (
+      {definition && (
         <div className="player-controls">
           <ul aria-label="Controles de teclado">
-            <li>
-              <kbd className="arrow">←</kbd>
-              <kbd className="arrow">→</kbd>
-              <span>ROTAR</span>
-            </li>
-            <li>
-              <kbd className="arrow">↑</kbd>
-              <span>PROPULSAR</span>
-            </li>
-            <li>
-              <kbd className="wide">ESPACIO</kbd>
-              <span>DISPARAR</span>
-            </li>
+            {definition.controls.map((control) => (
+              <li key={control.label}>
+                {control.keys.map((key) => (
+                  // Un solo carácter (flecha, letra) → tecla cuadrada; texto → tecla ancha.
+                  <kbd key={key} className={key.length === 1 ? "arrow" : "wide"}>
+                    {key}
+                  </kbd>
+                ))}
+                <span>{control.label}</span>
+              </li>
+            ))}
           </ul>
           <p className="touch-note" role="note">
             REQUIERE TECLADO

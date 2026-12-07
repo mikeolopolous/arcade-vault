@@ -9,7 +9,7 @@ export type GameStats = {
 export type GameEngineEvents = {
   /** Solo cuando cambia algún valor, nunca por frame. */
   onStats: (stats: GameStats) => void;
-  /** Una vez, al perder la última vida. */
+  /** Una vez por partida, al terminar. */
   onGameOver: (finalScore: number) => void;
 };
 
@@ -27,3 +27,16 @@ export type GameEngine = {
 };
 
 export type CreateGameEngine = (canvas: HTMLCanvasElement, events: GameEngineEvents) => GameEngine;
+
+// ===== Definición de un juego real en el registro =====
+
+/** Un grupo de la línea de controles bajo el CRT. `keys`: texto de cada <kbd>, p. ej. ["←", "→"]. */
+export type GameControl = { keys: string[]; label: string };
+
+export type GameDefinition = {
+  create: CreateGameEngine;
+  /** Línea de controles bajo el CRT. */
+  controls: GameControl[];
+  /** false → el HUD oculta la stat Vidas. */
+  hasLives: boolean;
+};
