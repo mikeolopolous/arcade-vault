@@ -70,7 +70,7 @@ export function GamePlayer({ game }: { game: Game }) {
     else canvasRef.current?.resume();
   };
 
-  // Motor: al perder la última vida se abre el modal con la puntuación final.
+  // Motor: al terminar la partida se abre el modal con la puntuación final.
   const handleGameOver = (finalScore: number) => {
     setScore(finalScore);
     setOver(true);
@@ -88,7 +88,7 @@ export function GamePlayer({ game }: { game: Game }) {
   }, [createEngine, over, paused]);
 
   const restart = () => {
-    // Motor: partida nueva; emite onStats con 0 puntos, 3 vidas y nivel 1.
+    // Motor: partida nueva; emite onStats con los valores iniciales del juego.
     canvasRef.current?.restart();
     setScore(0);
     setPaused(false);
