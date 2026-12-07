@@ -1,6 +1,6 @@
 # SPEC 07 — CAÍDA jugable en la plataforma
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01 (`01-mvp-pantallas-visuales.md`: `GamePlayer`, HUD y modal de fin), SPEC 02 (`02-home-landing.md`: la Home muestra `GAMES.slice(0, 6)`), SPEC 05 (`05-asteroids-jugable.md`: `GameEngine`, `GAME_ENGINES`, `GameCanvas`), SPEC 06 (`06-leaderboard-supabase.md`: `public.games`, `submitScore`, Salón y ficha)
 > **Fecha:** 2026-12-07
 > **Objetivo:** Portar a TypeScript el juego de `references/started-games/03-tetris/` como el juego `caida`, jugable dentro del reproductor y con sus puntuaciones en el leaderboard.
