@@ -61,5 +61,5 @@ export const LEVELS: Level[] = (() => {
     { speed: 1.21, blocks: l3 },
     { speed: 1.33, blocks: l4 },
     { speed: 1.46, blocks: l5 },
-  ].map((l) => ({ ...l, blocks: l.blocks.slice(0, 1) })); // TEMPORAL (Paso 6): 1 bloque por nivel para probar la victoria. DESHACER.
+  ];
 })();
