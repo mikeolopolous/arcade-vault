@@ -1,4 +1,5 @@
 import { createAsteroidsEngine } from "@/lib/games/asteroids/engine";
+import { createBloqueBusterEngine } from "@/lib/games/bloque-buster/engine";
 import { createCaidaEngine } from "@/lib/games/caida/engine";
 import type { GameDefinition } from "@/lib/games/types";
 
@@ -22,5 +23,10 @@ export const GAME_ENGINES: Partial<Record<string, GameDefinition>> = {
       { keys: ["ESPACIO"], label: "CAER" },
     ],
     hasLives: false,
+  },
+  "bloque-buster": {
+    create: createBloqueBusterEngine,
+    controls: [{ keys: ["←", "→", "RATÓN"], label: "MOVER" }],
+    hasLives: true,
   },
 };
