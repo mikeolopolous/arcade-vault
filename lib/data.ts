@@ -57,7 +57,7 @@ export const GAMES: Game[] = [
     cat: "ARCADE",
     cover: "cover-snake",
     color: "green",
-    best: 7820,
+    best: 1240,
     plays: "9.1K",
   },
   {
