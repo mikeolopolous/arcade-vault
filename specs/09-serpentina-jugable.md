@@ -1,6 +1,6 @@
 # SPEC 09 — SERPENTINA jugable en la plataforma
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05 (`05-asteroids-jugable.md`: `GameEngine`, `GAME_ENGINES`, `GameCanvas`), SPEC 06 (`06-leaderboard-supabase.md`: `public.games`, `submitScore`, Salón y ficha), SPEC 07 (`07-caida-jugable.md`: `GameDefinition` con `controls` y `hasLives`)
 > **Fecha:** 2026-12-09
 > **Objetivo:** Crear en TypeScript un juego de serpiente original como el juego `serpentina`, jugable dentro del reproductor y con sus puntuaciones en el leaderboard.
