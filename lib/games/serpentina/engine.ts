@@ -128,6 +128,27 @@ function drawReadyText(ctx: Ctx) {
   ctx.restore();
 }
 
+// ── Teclado ───────────────────────────────────────────────────────────────────
+// Teclas que harían scroll o pulsarían el botón enfocado del HUD. WASD no lo necesita.
+const CONTROL_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"]);
+const KEY_DIRS: Record<string, Dir> = {
+  ArrowUp: "up",
+  KeyW: "up",
+  ArrowDown: "down",
+  KeyS: "down",
+  ArrowLeft: "left",
+  KeyA: "left",
+  ArrowRight: "right",
+  KeyD: "right",
+};
+const EDITABLE_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+
+function isEditable(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement && (target.isContentEditable || EDITABLE_TAGS.has(target.tagName))
+  );
+}
+
 // ── Motor ─────────────────────────────────────────────────────────────────────
 export const createSerpentinaEngine: CreateGameEngine = (
   canvas: HTMLCanvasElement,
@@ -169,11 +190,58 @@ export const createSerpentinaEngine: CreateGameEngine = (
     gameOverEmitted = false;
   }
 
+  // ── Reglas ──
+  /** Encola un giro si cabe y no es opuesto ni igual a la última dirección encolada. */
+  function enqueueTurn(next: Dir): boolean {
+    if (turnQueue.length >= MAX_QUEUED_TURNS) return false;
+    const last = turnQueue.length > 0 ? turnQueue[turnQueue.length - 1] : dir;
+    if (next === last || isOpposite(next, last)) return false;
+    turnQueue.push(next);
+    return true;
+  }
+
+  function step() {
+    const queued = turnQueue.shift();
+    if (queued) dir = queued;
+
+    const v = DIR_VECTORS[dir];
+    const head: Cell = { x: snake[0].x + v.dx, y: snake[0].y + v.dy };
+
+    if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+      state = "gameover";
+      return;
+    }
+
+    const eats = food !== null && head.x === food.x && head.y === food.y;
+    // Sin bocado, la última celda de la cola se mueve a la vez: no cuenta como choque.
+    const body = eats ? snake : snake.slice(0, -1);
+    if (body.some((c) => c.x === head.x && c.y === head.y)) {
+      state = "gameover";
+      return;
+    }
+
+    snake.unshift(head);
+    if (eats) {
+      score += POINTS_PER_FOOD;
+      stepMs = Math.max(MIN_STEP_MS, stepMs - STEP_DECREMENT_MS);
+      food = randomFreeCell(snake, COLS, ROWS);
+      if (food === null) state = "win";
+    } else {
+      snake.pop();
+    }
+  }
+
   // ── Update ──
-  // dt en ms. Paso 3: avance de la serpiente.
+  // dt en ms. Los pasos se acumulan con dt: la pausa los congela. Como mucho un paso por frame.
   function update(dt: number) {
     if (state === "gameover" || state === "win") return;
     clock += dt;
+    if (state !== "playing") return;
+    stepAcc += dt;
+    if (stepAcc >= stepMs) {
+      stepAcc -= stepMs;
+      step();
+    }
   }
 
   // ── Draw ──
@@ -210,6 +278,35 @@ export const createSerpentinaEngine: CreateGameEngine = (
     rafId = requestAnimationFrame(loop);
   }
 
+  // ── Listeners ──
+  function ignoresInput(e: KeyboardEvent): boolean {
+    return (
+      !started ||
+      paused ||
+      destroyed ||
+      state === "gameover" ||
+      state === "win" ||
+      isEditable(e.target)
+    );
+  }
+
+  function onKeyDown(e: KeyboardEvent) {
+    if (ignoresInput(e)) return;
+    if (CONTROL_KEYS.has(e.code)) e.preventDefault();
+    if (e.repeat) return;
+    const next = KEY_DIRS[e.code];
+    if (!next) return;
+    if (state === "ready") {
+      // ← es opuesto a la dirección inicial y no arranca; → arranca sin encolar.
+      if (isOpposite(next, dir)) return;
+      if (next !== dir) enqueueTurn(next);
+      state = "playing";
+      stepAcc = 0;
+      return;
+    }
+    enqueueTurn(next);
+  }
+
   function schedule() {
     if (rafId === null) rafId = requestAnimationFrame(loop);
   }
@@ -223,6 +320,7 @@ export const createSerpentinaEngine: CreateGameEngine = (
     start() {
       if (started || destroyed) return;
       started = true;
+      window.addEventListener("keydown", onKeyDown);
       emitStats(true);
       lastTime = null;
       draw();
@@ -259,6 +357,7 @@ export const createSerpentinaEngine: CreateGameEngine = (
       if (destroyed) return;
       destroyed = true;
       unschedule();
+      window.removeEventListener("keydown", onKeyDown);
     },
   };
 };
